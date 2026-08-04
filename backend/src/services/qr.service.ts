@@ -1,12 +1,15 @@
 import crypto from "crypto";
+import QRCode from "qrcode";
 import { keccak256, toUtf8Bytes } from "ethers";
 import { chainConfig } from "../config/chain";
 
-type PurchaseQrBundle = {
+export type DeliveryQrBundle = {
   senderSecret: string;
   receiverSecret: string;
   senderHash: string;
   receiverHash: string;
+  senderQrDataUrl: string;
+  receiverQrDataUrl: string;
   encryptedSecret: string;
 };
 
@@ -55,20 +58,42 @@ function makeHash(secret: string): string {
   return keccak256(toUtf8Bytes(secret));
 }
 
-export function createPurchaseQrBundle(agreementId: string): PurchaseQrBundle {
+export async function createDeliveryQrBundle(agreementId: string): Promise<DeliveryQrBundle> {
   const senderSecret = `${agreementId}:sender:${makeSecret()}`;
   const receiverSecret = `${agreementId}:receiver:${makeSecret()}`;
   const payload = JSON.stringify({ agreementId, senderSecret, receiverSecret });
+
+  const senderQrDataUrl = await QRCode.toDataURL(senderSecret, {
+    errorCorrectionLevel: "M",
+    width: 256,
+    margin: 1,
+  });
+
+  const receiverQrDataUrl = await QRCode.toDataURL(receiverSecret, {
+    errorCorrectionLevel: "M",
+    width: 256,
+    margin: 1,
+  });
 
   return {
     senderSecret,
     receiverSecret,
     senderHash: makeHash(senderSecret),
     receiverHash: makeHash(receiverSecret),
+    senderQrDataUrl,
+    receiverQrDataUrl,
     encryptedSecret: encryptPayload(payload),
   };
 }
 
 export function verifyQrSecret(expectedHash: string, suppliedSecret: string): boolean {
   return makeHash(suppliedSecret) === expectedHash;
+}
+
+export async function renderQrDataUrl(payload: string): Promise<string> {
+  return QRCode.toDataURL(payload, {
+    errorCorrectionLevel: "M",
+    width: 256,
+    margin: 1,
+  });
 }

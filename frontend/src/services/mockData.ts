@@ -1,4 +1,5 @@
 import type { Agreement, UserReputation } from '../types';
+import { TRUSTLOCK_CONTRACT_ADDRESS } from '../lib/contractABI';
 
 export const INITIAL_MOCK_AGREEMENTS: Agreement[] = [
   {
@@ -37,7 +38,7 @@ export const INITIAL_MOCK_AGREEMENTS: Agreement[] = [
     updatedAt: '2026-08-03T09:00:00Z',
     totalAmount: 2800,
     currency: 'USDT',
-    contractAddress: '0x93F291C28e71629d891A4526B2b311738c64C2E9',
+    contractAddress: TRUSTLOCK_CONTRACT_ADDRESS,
     txHash: '0x3b2a1c0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b',
     creatorAddress: '0x71C4A51f28bB020436d40c6A4C2E4aF7E8159E42', // Buyer
     counterpartyAddress: '0x4819C0a821B76102910245C108529C0198421054', // Tech Seller

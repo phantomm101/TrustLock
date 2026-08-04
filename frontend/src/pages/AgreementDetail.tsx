@@ -43,6 +43,8 @@ export const AgreementDetail: React.FC = () => {
     );
   }
 
+  const deliveryDetails = agreement.deliveryDetails;
+
   const isRental   = agreement.type === 'saferent';
   const isDelivery = agreement.type === 'delivery';
   const isFreelance = agreement.type === 'freelance';
@@ -276,6 +278,11 @@ export const AgreementDetail: React.FC = () => {
                   <Button variant="secondary" onClick={() => setShowQrModal(true)} leftIcon={<QrCode className="w-4 h-4" />}>
                     View QR Codes
                   </Button>
+                  <Link to={`/scan/${agreement.id}`}>
+                    <Button variant="outline" leftIcon={<Truck className="w-4 h-4" />}>
+                      Open Scanner
+                    </Button>
+                  </Link>
                   {agreement.status !== 'COMPLETED' && (
                     <Button variant="primary" isLoading={txState.isPending} onClick={() => confirmDeliveryQR(agreement.id)}
                       leftIcon={<Truck className="w-4 h-4" />}>
@@ -378,7 +385,7 @@ export const AgreementDetail: React.FC = () => {
       </div>
 
       {/* ─── QR Modal ────────────────────────────────────────────────────── */}
-      {showQrModal && agreement.deliveryDetails && (
+      {showQrModal && deliveryDetails && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(6,8,16,0.85)', backdropFilter: 'blur(12px)' }}>
           <div className="rounded-3xl max-w-sm w-full p-6 shadow-2xl" style={{
             background: '#0d1117',
@@ -398,12 +405,11 @@ export const AgreementDetail: React.FC = () => {
               {['Sender QR', 'Receiver QR'].map((label, i) => (
                 <div key={label} className="p-3 rounded-2xl text-center" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
                   <div className="w-24 h-24 bg-white p-2 rounded-xl mx-auto mb-2">
-                    <svg viewBox="0 0 100 100" className="w-full h-full fill-black">
-                      <path d={i === 0
-                        ? "M0 0h30v30H0zM10 10h10v10H10zM70 0h30v30H70zM80 10h10v10H80zM0 70h30v30H0zM10 80h10v10H10z"
-                        : "M0 0h30v30H0zM10 10h10v10H10zM70 0h30v30H70zM80 10h10v10H80zM0 70h30v30H0zM10 80h10v10H10zM40 40h20v20H40z"
-                      } />
-                    </svg>
+                        {i === 0 ? (
+                          <img src={deliveryDetails.senderQrDataUrl || ''} alt={label} className="w-full h-full object-contain rounded-lg" />
+                        ) : (
+                          <img src={deliveryDetails.receiverQrDataUrl || ''} alt={label} className="w-full h-full object-contain rounded-lg" />
+                        )}
                   </div>
                   <span className="text-xs font-mono font-bold" style={{ color: i === 0 ? 'rgba(255,255,255,0.6)' : '#06b6d4' }}>
                     {label}

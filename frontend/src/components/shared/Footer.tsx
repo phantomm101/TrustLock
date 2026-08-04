@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { CONTRACT_ADDRESSES } from "../../lib/contractABI";
+import { TRUSTLOCK_CONTRACT_ADDRESS } from "../../lib/contractABI";
 
 export const Footer: React.FC = () => {
   return (
@@ -66,33 +66,21 @@ export const Footer: React.FC = () => {
           </ul>
         </div>
 
-        {/* Smart Contracts */}
+        {/* Smart Contract */}
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-slate-200 uppercase tracking-wider">
-            Sepolia Contracts
+            Sepolia Contract
           </h4>
           <ul className="space-y-2 text-xs font-mono">
             <li>
               <a
-                href={`https://sepolia.etherscan.io/address/${CONTRACT_ADDRESSES.SEPOLIA.FACTORY}`}
+                href={`https://sepolia.etherscan.io/address/${TRUSTLOCK_CONTRACT_ADDRESS}`}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-emerald-400 flex items-center gap-1"
               >
-                Factory: {CONTRACT_ADDRESSES.SEPOLIA.FACTORY.substring(0, 10)}
+                TrustLock: {TRUSTLOCK_CONTRACT_ADDRESS.substring(0, 10)}
                 ...
-                <i className="ri-external-link-line text-slate-500" />
-              </a>
-            </li>
-            <li>
-              <a
-                href={`https://sepolia.etherscan.io/address/${CONTRACT_ADDRESSES.SEPOLIA.SAFE_RENT_IMPL}`}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-emerald-400 flex items-center gap-1"
-              >
-                SafeRent:{" "}
-                {CONTRACT_ADDRESSES.SEPOLIA.SAFE_RENT_IMPL.substring(0, 10)}...
                 <i className="ri-external-link-line text-slate-500" />
               </a>
             </li>

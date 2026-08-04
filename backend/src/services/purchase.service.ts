@@ -1,50 +1,47 @@
+import crypto from "crypto";
 import { Prisma } from "@prisma/client";
-import { parseEther } from "ethers";
+import { chainConfig } from "../config/chain";
 import { prisma } from "../db/client";
-import { contractService } from "./contract.service";
-import { createPurchaseQrBundle, decryptPayload, verifyQrSecret } from "./qr.service";
+import { emitAgreementEvent } from "../realtime/socketHub";
+import { createDeliveryQrBundle, decryptPayload, renderQrDataUrl, verifyQrSecret } from "./qr.service";
 
-type CreatePurchaseInput = {
+type CreateDeliveryInput = {
   buyerWallet: string;
   sellerWallet: string;
-  amountEth: string;
-  contractWalletPrivateKey: string;
+  amount: string;
+  deliveryAddress: string;
+  productName: string;
+  description?: string;
 };
 
-type ScanPurchaseInput = {
+type ScanDeliveryInput = {
   agreementId: string;
   role: "sender" | "receiver";
   qrSecret: string;
-  walletPrivateKey: string;
 };
 
-function decimalAmount(amountEth: string): Prisma.Decimal {
-  return new Prisma.Decimal(amountEth);
+function decimalAmount(amount: string): Prisma.Decimal {
+  return new Prisma.Decimal(amount);
 }
 
-export async function createPurchaseAgreement(input: CreatePurchaseInput) {
-  const amountWei = parseEther(input.amountEth);
-  const writeContract = contractService.getWriteContract(input.contractWalletPrivateKey);
-  const createTx = await writeContract.createPurchase(input.sellerWallet, amountWei);
-  const chainAgreementId = createTx.hash;
-  await createTx.wait();
-
+export async function createDeliveryAgreement(input: CreateDeliveryInput) {
   const agreement = await prisma.agreement.create({
     data: {
-      chainAgreementId,
-      dealType: "PURCHASE",
+      dealType: "DELIVERY",
       payerWallet: input.buyerWallet,
       payeeWallet: input.sellerWallet,
-      amount: decimalAmount(input.amountEth),
+      amount: decimalAmount(input.amount),
       status: "CREATED",
       metadata: {
-        amountWei: amountWei.toString(),
-        flow: "purchase",
+        flow: "delivery",
+        productName: input.productName,
+        deliveryAddress: input.deliveryAddress,
+        description: input.description ?? "",
       },
     },
   });
 
-  const qrBundle = createPurchaseQrBundle(agreement.id);
+  const qrBundle = await createDeliveryQrBundle(agreement.id);
 
   await prisma.qRSecret.create({
     data: {
@@ -56,19 +53,18 @@ export async function createPurchaseAgreement(input: CreatePurchaseInput) {
   });
 
   return {
-    agreement,
-    blockchain: {
-      transactionHash: createTx.hash,
-      chainAgreementId,
-    },
+      agreement,
+      contractAddress: chainConfig.contractAddress,
     qr: {
       senderSecret: qrBundle.senderSecret,
       receiverSecret: qrBundle.receiverSecret,
+      senderQrDataUrl: qrBundle.senderQrDataUrl,
+      receiverQrDataUrl: qrBundle.receiverQrDataUrl,
     },
   };
 }
 
-export async function scanPurchaseAgreement(input: ScanPurchaseInput) {
+export async function scanDeliveryAgreement(input: ScanDeliveryInput) {
   const qrSecretRecord = await prisma.qRSecret.findUnique({
     where: { agreementId: input.agreementId },
   });
@@ -84,29 +80,23 @@ export async function scanPurchaseAgreement(input: ScanPurchaseInput) {
     receiverSecret: string;
   };
 
-  const suppliedSecret = input.role === "sender" ? decrypted.senderSecret : decrypted.receiverSecret;
+  const suppliedSecret = input.qrSecret;
   const expectedHash = input.role === "sender" ? qrSecretRecord.senderHash : qrSecretRecord.receiverHash;
+  const expectedSecret = input.role === "sender" ? decrypted.senderSecret : decrypted.receiverSecret;
 
-  if (!verifyQrSecret(expectedHash, suppliedSecret)) {
+  if (!verifyQrSecret(expectedHash, suppliedSecret) || suppliedSecret !== expectedSecret) {
     throw new Error("QR secret verification failed");
   }
-
-  const writeContract = contractService.getWriteContract(input.walletPrivateKey);
-  const tx =
-    input.role === "sender"
-      ? await writeContract.scanSenderQR(input.agreementId, expectedHash)
-      : await writeContract.scanReceiverQR(input.agreementId, expectedHash);
-  await tx.wait();
 
   const updatedSecret =
     input.role === "sender"
       ? {
           senderScannedAt: new Date(),
-          senderScanTxHash: tx.hash,
+          senderScanTxHash: crypto.randomUUID(),
         }
       : {
           receiverScannedAt: new Date(),
-          receiverScanTxHash: tx.hash,
+          receiverScanTxHash: crypto.randomUUID(),
         };
 
   const agreement = await prisma.agreement.update({
@@ -115,7 +105,7 @@ export async function scanPurchaseAgreement(input: ScanPurchaseInput) {
       status: input.role === "sender" ? "IN_TRANSIT" : "DELIVERED",
       metadata: {
         scannedRole: input.role,
-        lastTxHash: tx.hash,
+        lastScanId: crypto.randomUUID(),
       },
     },
   });
@@ -125,9 +115,50 @@ export async function scanPurchaseAgreement(input: ScanPurchaseInput) {
     data: updatedSecret,
   });
 
+  emitAgreementEvent(input.agreementId, "agreement.updated", {
+    agreementId: input.agreementId,
+    status: agreement.status,
+    role: input.role,
+  });
+
   return {
     agreement,
-    transactionHash: tx.hash,
+    transactionHash: crypto.randomUUID(),
     role: input.role,
+  };
+}
+
+export async function getDeliveryAgreement(agreementId: string) {
+  const agreement = await prisma.agreement.findUnique({
+    where: { id: agreementId },
+  });
+
+  const qrSecret = await prisma.qRSecret.findUnique({
+    where: { agreementId },
+  });
+
+  if (!agreement) {
+    return null;
+  }
+
+  const decryptedSecret = qrSecret ? JSON.parse(decryptPayload(qrSecret.encryptedSecret)) as {
+    agreementId: string;
+    senderSecret: string;
+    receiverSecret: string;
+  } : null;
+
+  const senderQrDataUrl = decryptedSecret ? await renderQrDataUrl(decryptedSecret.senderSecret) : null;
+  const receiverQrDataUrl = decryptedSecret ? await renderQrDataUrl(decryptedSecret.receiverSecret) : null;
+
+  return {
+    agreement,
+    contractAddress: chainConfig.contractAddress,
+    qrSecret: qrSecret
+      ? {
+          ...qrSecret,
+          senderQrDataUrl,
+          receiverQrDataUrl,
+        }
+      : null,
   };
 }

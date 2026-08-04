@@ -8,6 +8,7 @@ import { Dashboard } from "./pages/Dashboard";
 import { CreateAgreement } from "./pages/CreateAgreement";
 import { AgreementDetail } from "./pages/AgreementDetail";
 import { Dispute } from "./pages/Dispute";
+import { ScanDelivery } from "./pages/ScanDelivery";
 import { Toaster } from "sonner";
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/create" element={<CreateAgreement />} />
               <Route path="/agreement/:id" element={<AgreementDetail />} />
+              <Route path="/scan/:id" element={<ScanDelivery />} />
               <Route path="/dispute/:id" element={<Dispute />} />
             </Routes>
           </main>

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Agreement, DisputeEvidence } from '../types';
 import { generateMockContractAddress, generateMockTxHash } from '../lib/ethers';
 import { INITIAL_MOCK_AGREEMENTS } from '../services/mockData';
+import { createDeliveryAgreement as apiCreateDeliveryAgreement, scanDeliveryQr } from '../lib/api';
+import { TRUSTLOCK_CONTRACT_ADDRESS } from '../lib/contractABI';
 
 export interface TxStatus {
   isPending: boolean;
@@ -33,7 +35,7 @@ export function useContract() {
    */
   const executeSimulatedTx = async (
     stepMessage: string,
-    action: () => void
+    action: () => void | Promise<void>
   ): Promise<string> => {
     setTxState({
       isPending: true,
@@ -63,7 +65,7 @@ export function useContract() {
 
     await new Promise(res => setTimeout(res, 1000));
 
-    action();
+    await action();
 
     setTxState({
       isPending: false,
@@ -131,21 +133,29 @@ export function useContract() {
     deliveryAddress: string;
     currentUserAddress: string;
   }) => {
-    const newId = `tl-del-${Date.now().toString().slice(-4)}`;
-    const contractAddr = generateMockContractAddress();
+    let backendAgreementId = '';
 
-    await executeSimulatedTx('Deploying Verified Delivery Smart Contract', () => {
+    await executeSimulatedTx('Creating Verified Delivery agreement via backend', async () => {
+      const backendResult = await apiCreateDeliveryAgreement({
+        buyerWallet: params.currentUserAddress,
+        sellerWallet: params.sellerAddress,
+        amount: String(params.amount),
+        productName: params.productName,
+        deliveryAddress: params.deliveryAddress,
+        description: params.description,
+      });
+
       const newAgreement: Agreement = {
-        id: newId,
+        id: backendResult.agreement.id,
         title: `${params.productName} Purchase`,
         description: params.description || `Peer-to-peer purchase escrow for ${params.productName}.`,
         type: 'delivery',
         status: 'CREATED',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+        createdAt: backendResult.agreement.createdAt,
+        updatedAt: backendResult.agreement.updatedAt,
         totalAmount: params.amount,
         currency: 'USDT',
-        contractAddress: contractAddr,
+        contractAddress: backendResult.agreement.contractAddress || TRUSTLOCK_CONTRACT_ADDRESS,
         txHash: generateMockTxHash(),
         creatorAddress: params.currentUserAddress,
         counterpartyAddress: params.sellerAddress,
@@ -154,15 +164,20 @@ export function useContract() {
           productName: params.productName,
           deliveryAddress: params.deliveryAddress,
           trackingCode: `TL-TRACK-${Math.floor(100000 + Math.random() * 900000)}`,
-          senderQrCode: `TRUSTLOCK:QR:SENDER:${newId}:${Math.floor(1000 + Math.random() * 9000)}`,
-          receiverQrCode: `TRUSTLOCK:QR:RECEIVER:${newId}:${Math.floor(1000 + Math.random() * 9000)}`,
+          senderQrCode: backendResult.qr.senderSecret,
+          receiverQrCode: backendResult.qr.receiverSecret,
+          senderQrDataUrl: backendResult.qr.senderQrDataUrl,
+          receiverQrDataUrl: backendResult.qr.receiverQrDataUrl,
+          backendAgreementId: backendResult.agreement.id,
+          backendTxHash: generateMockTxHash(),
           isQrScanned: false,
         }
       };
+      backendAgreementId = backendResult.agreement.id;
       saveAgreements([newAgreement, ...agreements]);
     });
 
-    return newId;
+    return backendAgreementId;
   };
 
   // Create Freelance Escrow agreement
@@ -272,7 +287,47 @@ export function useContract() {
 
   // Confirm QR Delivery scan
   const confirmDeliveryQR = async (agreementId: string) => {
-    await executeSimulatedTx('verifying physical QR handshake signature on smart contract', () => {
+    await executeSimulatedTx('verifying physical QR handshake via backend', async () => {
+      const agreement = agreements.find(ag => ag.id === agreementId);
+      if (!agreement?.deliveryDetails) return;
+
+      const backendAgreementId = agreement.deliveryDetails.backendAgreementId || agreementId;
+      await scanDeliveryQr({
+        agreementId: backendAgreementId,
+        role: 'receiver',
+        qrSecret: agreement.deliveryDetails.receiverQrCode,
+      });
+
+      const updated = agreements.map(ag => {
+        if (ag.id === agreementId && ag.deliveryDetails) {
+          return {
+            ...ag,
+            status: 'COMPLETED' as const,
+            updatedAt: new Date().toISOString(),
+            deliveryDetails: {
+              ...ag.deliveryDetails,
+              isQrScanned: true,
+            }
+          };
+        }
+        return ag;
+      });
+      saveAgreements(updated);
+    });
+  };
+
+  const scanDeliveryHandshake = async (agreementId: string, qrSecret: string) => {
+    await executeSimulatedTx('scanning delivery QR via backend', async () => {
+      const agreement = agreements.find(ag => ag.id === agreementId);
+      if (!agreement?.deliveryDetails) return;
+
+      const backendAgreementId = agreement.deliveryDetails.backendAgreementId || agreementId;
+      await scanDeliveryQr({
+        agreementId: backendAgreementId,
+        role: 'receiver',
+        qrSecret,
+      });
+
       const updated = agreements.map(ag => {
         if (ag.id === agreementId && ag.deliveryDetails) {
           return {
@@ -405,6 +460,7 @@ export function useContract() {
     confirmPickup,
     confirmReturn,
     confirmDeliveryQR,
+    scanDeliveryHandshake,
     submitMilestone,
     approveMilestone,
     submitDispute,

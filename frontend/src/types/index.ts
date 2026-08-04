@@ -69,6 +69,10 @@ export interface Agreement {
     trackingCode?: string;
     senderQrCode: string;
     receiverQrCode: string;
+    senderQrDataUrl?: string;
+    receiverQrDataUrl?: string;
+    backendAgreementId?: string;
+    backendTxHash?: string;
     isQrScanned?: boolean;
   };
 
