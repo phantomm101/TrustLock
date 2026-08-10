@@ -4,6 +4,7 @@ import { useContract } from '../../hooks/useContract';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../shared/Button';
 import { Card } from '../shared/Card';
+import { FieldLabel } from '../shared/FieldLabel';
 import { Truck, QrCode, MapPin, DollarSign, User, Package } from 'lucide-react';
 
 export const PurchaseForm: React.FC = () => {
@@ -50,9 +51,7 @@ export const PurchaseForm: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Product Name */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Product Name
-          </label>
+          <FieldLabel>Product Name</FieldLabel>
           <div className="relative">
             <Package className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
             <input
@@ -68,9 +67,7 @@ export const PurchaseForm: React.FC = () => {
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Item Description & Serial Numbers
-          </label>
+          <FieldLabel>Item Description & Serial Numbers</FieldLabel>
           <textarea
             rows={2}
             value={description}
@@ -82,9 +79,7 @@ export const PurchaseForm: React.FC = () => {
 
         {/* Seller Address */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Seller Ethereum Address
-          </label>
+          <FieldLabel>Seller Ethereum Address</FieldLabel>
           <div className="relative">
             <User className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
             <input
@@ -101,9 +96,7 @@ export const PurchaseForm: React.FC = () => {
         {/* Amount & Delivery Location Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-              Purchase Amount (USDT)
-            </label>
+            <FieldLabel>Purchase Amount (USDT)</FieldLabel>
             <div className="relative">
               <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
               <input
@@ -118,9 +111,7 @@ export const PurchaseForm: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-              Delivery Dropoff Location
-            </label>
+            <FieldLabel>Delivery Dropoff Location</FieldLabel>
             <div className="relative">
               <MapPin className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
               <input

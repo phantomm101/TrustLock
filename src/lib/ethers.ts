@@ -1,4 +1,4 @@
-import { ethers } from 'ethers';
+import type { BrowserProvider, Eip1193Provider } from 'ethers';
 
 // Ethereum networks supported
 export const SUPPORTED_NETWORKS = [
@@ -17,10 +17,12 @@ export function shortenAddress(address: string | null | undefined, chars = 4): s
 }
 
 /**
- * Format ethers / Wei amounts safely using ethers v6
+ * Format ethers / Wei amounts safely using ethers v6.
+ * ethers is loaded lazily so it stays out of the initial bundle.
  */
-export function formatEthAmount(weiAmount: bigint | string | number): string {
+export async function formatEthAmount(weiAmount: bigint | string | number): Promise<string> {
   try {
+    const { ethers } = await import('ethers');
     return ethers.formatEther(weiAmount.toString());
   } catch {
     return '0.00';
@@ -28,10 +30,12 @@ export function formatEthAmount(weiAmount: bigint | string | number): string {
 }
 
 /**
- * Parse Ether input string to BigInt
+ * Parse Ether input string to BigInt.
+ * ethers is loaded lazily so it stays out of the initial bundle.
  */
-export function parseEthAmount(etherAmount: string): bigint {
+export async function parseEthAmount(etherAmount: string): Promise<bigint> {
   try {
+    const { ethers } = await import('ethers');
     return ethers.parseEther(etherAmount);
   } catch {
     return 0n;
@@ -70,11 +74,13 @@ export function hasEthereumProvider(): boolean {
 }
 
 /**
- * Helper to get browser provider if window.ethereum exists
+ * Helper to get browser provider if window.ethereum exists.
+ * ethers is only fetched on demand, when the user actually connects a wallet.
  */
-export async function getEthersBrowserProvider() {
+export async function getEthersBrowserProvider(): Promise<BrowserProvider | null> {
   if (hasEthereumProvider()) {
-    const ethereum = (window as unknown as { ethereum: ethers.Eip1193Provider }).ethereum;
+    const { ethers } = await import('ethers');
+    const ethereum = (window as unknown as { ethereum: Eip1193Provider }).ethereum;
     return new ethers.BrowserProvider(ethereum);
   }
   return null;

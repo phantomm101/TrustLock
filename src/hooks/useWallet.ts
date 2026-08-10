@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { WalletContext } from '../context/WalletContext';
+import { WalletContext } from '../context/wallet-context';
 
 export function useWallet() {
   const context = useContext(WalletContext);

@@ -6,6 +6,9 @@ import {
   Shield, Zap, Lock, CheckCircle2, LogOut, Network
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Card } from '../components/shared/Card';
+import { PanelLabel } from '../components/shared/PanelLabel';
+import { Button } from '../components/shared/Button';
 
 const FEATURES = [
   { icon: Shield, label: 'Non-custodial escrow', desc: 'You control your keys at all times' },
@@ -18,19 +21,19 @@ export const ConnectWallet: React.FC = () => {
   const { wallet, connectWallet, disconnectWallet, switchNetwork, simulateMockWallet } = useWallet();
 
   return (
-    <div className="min-h-screen px-5 py-16 max-w-5xl mx-auto" style={{ background: '#060810' }}>
+    <div className="min-h-screen px-5 py-16 max-w-5xl mx-auto" style={{ background: '#09090b' }}>
 
       {/* Top badge */}
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-widest mb-6" style={{
-          background: 'rgba(16,185,129,0.08)',
-          border: '1px solid rgba(16,185,129,0.2)',
-          color: '#10b981',
+          background: 'rgba(59,130,246,0.08)',
+          border: '1px solid rgba(59,130,246,0.2)',
+          color: '#3b82f6',
         }}>
           <Shield className="w-3 h-3" />
           Secure Web3 Connection
         </div>
-        <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white mb-3">
+        <h1 className="font-instrument-serif text-5xl sm:text-6xl text-white mb-3">
           Connect your wallet
         </h1>
         <p className="text-base max-w-md mx-auto" style={{ color: 'rgba(255,255,255,0.4)' }}>
@@ -41,17 +44,14 @@ export const ConnectWallet: React.FC = () => {
       <div className="grid md:grid-cols-2 gap-6">
 
         {/* Left: Connect Card */}
-        <div className="rounded-2xl p-8" style={{
-          background: 'linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)',
-          border: '1px solid rgba(255,255,255,0.07)',
-        }}>
+        <Card padding="p-8">
           {!wallet.isConnected ? (
             <div className="space-y-5">
               <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6" style={{
-                background: 'linear-gradient(135deg, rgba(16,185,129,0.15), rgba(6,182,212,0.1))',
-                border: '1px solid rgba(16,185,129,0.25)',
+                background: 'linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.1))',
+                border: '1px solid rgba(59,130,246,0.25)',
               }}>
-                <Wallet className="w-7 h-7" style={{ color: '#10b981' }} />
+                <Wallet className="w-7 h-7" style={{ color: '#3b82f6' }} />
               </div>
 
               <h2 className="text-xl font-bold text-white mb-1">Connect a wallet</h2>
@@ -59,19 +59,15 @@ export const ConnectWallet: React.FC = () => {
                 Securely sign into TrustLock using your Web3 wallet provider.
               </p>
 
-              <button
+              <Button
+                variant="primary"
                 onClick={connectWallet}
                 disabled={wallet.isConnecting}
-                className="w-full py-3.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5"
-                style={{
-                  background: 'linear-gradient(135deg, #10b981, #059669)',
-                  color: '#000',
-                  boxShadow: '0 0 30px rgba(16,185,129,0.2)',
-                }}
+                className="w-full py-3.5"
+                leftIcon={<Wallet className="w-5 h-5" />}
               >
-                <Wallet className="w-5 h-5" />
                 {wallet.isConnecting ? 'Connecting...' : 'Connect MetaMask'}
-              </button>
+              </Button>
 
               {/* Divider */}
               <div className="flex items-center gap-3 my-2">
@@ -103,17 +99,17 @@ export const ConnectWallet: React.FC = () => {
             <div className="space-y-5">
               {/* Connected banner */}
               <div className="flex items-center gap-3 p-4 rounded-xl" style={{
-                background: 'rgba(16,185,129,0.08)',
-                border: '1px solid rgba(16,185,129,0.2)',
+                background: 'rgba(59,130,246,0.08)',
+                border: '1px solid rgba(59,130,246,0.2)',
               }}>
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(16,185,129,0.15)' }}>
-                  <UserCheck className="w-5 h-5" style={{ color: '#10b981' }} />
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(59,130,246,0.15)' }}>
+                  <UserCheck className="w-5 h-5" style={{ color: '#3b82f6' }} />
                 </div>
                 <div>
                   <div className="text-sm font-bold text-white">
                     {wallet.ensName || shortenAddress(wallet.address)}
                   </div>
-                  <div className="text-xs" style={{ color: '#10b981' }}>
+                  <div className="text-xs" style={{ color: '#3b82f6' }}>
                     Active on {wallet.networkName}
                   </div>
                 </div>
@@ -128,7 +124,7 @@ export const ConnectWallet: React.FC = () => {
                 </div>
                 <div className="p-3.5 rounded-xl" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
                   <div className="text-[10px] uppercase tracking-wider mb-2" style={{ color: 'rgba(255,255,255,0.3)' }}>USDT Pool</div>
-                  <div className="font-mono font-bold text-lg" style={{ color: '#10b981' }}>${wallet.balanceUSDT}</div>
+                  <div className="font-mono font-bold text-lg" style={{ color: '#3b82f6' }}>${wallet.balanceUSDT}</div>
                 </div>
               </div>
 
@@ -138,7 +134,7 @@ export const ConnectWallet: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs text-white truncate">{wallet.address}</span>
                   <a href={`https://sepolia.etherscan.io/address/${wallet.address}`} target="_blank" rel="noreferrer">
-                    <ExternalLink className="w-4 h-4 flex-shrink-0" style={{ color: '#10b981' }} />
+                    <ExternalLink className="w-4 h-4 flex-shrink-0" style={{ color: '#3b82f6' }} />
                   </a>
                 </div>
               </div>
@@ -148,8 +144,8 @@ export const ConnectWallet: React.FC = () => {
                 to="/dashboard"
                 className="w-full py-3.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5"
                 style={{
-                  background: 'linear-gradient(135deg, #10b981, #059669)',
-                  color: '#000',
+                  background: 'linear-gradient(135deg, #3b82f6, #0284c7)',
+                  color: '#fff',
                 }}
               >
                 Go to Dashboard
@@ -171,21 +167,16 @@ export const ConnectWallet: React.FC = () => {
               </button>
             </div>
           )}
-        </div>
+        </Card>
 
         {/* Right: Info column */}
         <div className="space-y-4">
           {/* Network Selector (only when connected) */}
           {wallet.isConnected && (
-            <div className="rounded-2xl p-6" style={{
-              background: 'linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)',
-              border: '1px solid rgba(255,255,255,0.07)',
-            }}>
+            <Card padding="p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Network className="w-4 h-4" style={{ color: '#06b6d4' }} />
-                <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>
-                  Network
-                </span>
+                <PanelLabel>Network</PanelLabel>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {SUPPORTED_NETWORKS.map(net => (
@@ -194,9 +185,9 @@ export const ConnectWallet: React.FC = () => {
                     onClick={() => switchNetwork(net.id)}
                     className="p-3 rounded-xl text-left text-xs font-medium transition-all"
                     style={{
-                      background: wallet.chainId === net.id ? 'rgba(16,185,129,0.1)' : 'rgba(255,255,255,0.03)',
-                      border: wallet.chainId === net.id ? '1px solid rgba(16,185,129,0.3)' : '1px solid rgba(255,255,255,0.06)',
-                      color: wallet.chainId === net.id ? '#10b981' : 'rgba(255,255,255,0.45)',
+                      background: wallet.chainId === net.id ? 'rgba(59,130,246,0.1)' : 'rgba(255,255,255,0.03)',
+                      border: wallet.chainId === net.id ? '1px solid rgba(59,130,246,0.3)' : '1px solid rgba(255,255,255,0.06)',
+                      color: wallet.chainId === net.id ? '#3b82f6' : 'rgba(255,255,255,0.45)',
                     }}
                   >
                     <span className="block font-semibold mb-0.5">{net.name}</span>
@@ -204,23 +195,20 @@ export const ConnectWallet: React.FC = () => {
                   </button>
                 ))}
               </div>
-            </div>
+            </Card>
           )}
 
           {/* Features */}
-          <div className="rounded-2xl p-6" style={{
-            background: 'linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)',
-            border: '1px solid rgba(255,255,255,0.07)',
-          }}>
+          <Card padding="p-6">
             <h3 className="text-sm font-bold text-white mb-4">Why TrustLock?</h3>
             <div className="space-y-4">
               {FEATURES.map(({ icon: Icon, label, desc }) => (
                 <div key={label} className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style={{
-                    background: 'rgba(16,185,129,0.08)',
-                    border: '1px solid rgba(16,185,129,0.15)',
+                    background: 'rgba(59,130,246,0.08)',
+                    border: '1px solid rgba(59,130,246,0.15)',
                   }}>
-                    <Icon className="w-4 h-4" style={{ color: '#10b981' }} />
+                    <Icon className="w-4 h-4" style={{ color: '#3b82f6' }} />
                   </div>
                   <div>
                     <div className="text-sm font-semibold text-white">{label}</div>
@@ -229,7 +217,7 @@ export const ConnectWallet: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>

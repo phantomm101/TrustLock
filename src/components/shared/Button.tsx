@@ -14,10 +14,10 @@ const VARIANT_STYLES: Record<
   React.CSSProperties
 > = {
   primary: {
-    background: "linear-gradient(135deg, #34d399, #047857)",
-    color: "#052e16",
+    background: "linear-gradient(135deg, #3b82f6, #0284c7)",
+    color: "#fff",
     fontWeight: 700,
-    boxShadow: "0 0 18px rgba(52,211,153,0.16)",
+    boxShadow: "0 0 18px rgba(59,130,246,0.18)",
   },
   secondary: {
     background: "rgba(255,255,255,0.05)",
@@ -26,9 +26,9 @@ const VARIANT_STYLES: Record<
     fontWeight: 600,
   },
   outline: {
-    background: "rgba(16,185,129,0.06)",
-    border: "1px solid rgba(16,185,129,0.25)",
-    color: "#10b981",
+    background: "rgba(59,130,246,0.06)",
+    border: "1px solid rgba(59,130,246,0.25)",
+    color: "#3b82f6",
     fontWeight: 600,
   },
   danger: {

@@ -4,7 +4,8 @@ import { useContract } from '../../hooks/useContract';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../shared/Button';
 import { Card } from '../shared/Card';
-import { ShieldCheck, Upload, Calendar, DollarSign, User, Image } from 'lucide-react';
+import { FieldLabel } from '../shared/FieldLabel';
+import { ShieldCheck, Calendar, DollarSign, User } from 'lucide-react';
 
 export const RentalForm: React.FC = () => {
   const { wallet } = useWallet();
@@ -42,164 +43,137 @@ export const RentalForm: React.FC = () => {
   const totalAmount = Number(rentalFee) + Number(securityDeposit);
 
   return (
-    <Card glass className="max-w-2xl mx-auto border-emerald-500/20">
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-800">
-        <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400 border border-emerald-500/20">
+    <Card glass className="max-w-2xl mx-auto border-blue-500/20">
+      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-800">
+        <div className="p-3 bg-blue-500/10 rounded-xl text-blue-400 border border-blue-500/20">
           <ShieldCheck className="w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-xl font-bold text-white">Create SafeRent Agreement</h2>
-          <p className="text-xs text-slate-400">Rental deposits for vehicles, cameras, tools, and equipment.</p>
+          <h2 className="text-xl font-bold text-white font-sans">Create SafeRent Agreement</h2>
+          <p className="text-xs text-zinc-400">Rental deposits for vehicles, cameras, tools, and equipment.</p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Item Name */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Item Name
-          </label>
-          <div className="relative">
-            <input
-              type="text"
-              required
-              value={itemName}
-              onChange={e => setItemName(e.target.value)}
-              placeholder="e.g. Sony FX3 Cinema Camera Kit"
-              className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors"
-            />
-          </div>
+          <FieldLabel>Item Name</FieldLabel>
+          <input
+            type="text"
+            required
+            value={itemName}
+            onChange={e => setItemName(e.target.value)}
+            className="input-field"
+            placeholder="e.g. Sony A7IV Camera Kit"
+          />
         </div>
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Item Condition & Rental Terms
-          </label>
+          <FieldLabel>Rental Terms & Description</FieldLabel>
           <textarea
+            required
             rows={3}
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="Describe item condition, accessories included, and rental rules..."
-            className="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="input-field"
+            placeholder="Detail rental conditions, pickup rules, and expected condition..."
           />
         </div>
 
-        {/* Owner Wallet Address */}
+        {/* Owner Address */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
-            <span>Owner Ethereum Address</span>
-            <span className="text-slate-500 text-[11px] normal-case font-normal">(Counterparty)</span>
-          </label>
+          <FieldLabel>Lender / Item Owner Address</FieldLabel>
           <div className="relative">
-            <User className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+            <User className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
             <input
               type="text"
               required
               value={ownerAddress}
               onChange={e => setOwnerAddress(e.target.value)}
+              className="input-field pl-10 font-mono text-xs"
               placeholder="0x..."
-              className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm font-mono text-emerald-400 placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition-colors"
             />
           </div>
         </div>
 
-        {/* Financials Grid */}
+        {/* Duration, Fee & Deposit */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-              Rental Duration (Days)
-            </label>
+            <FieldLabel>Duration (Days)</FieldLabel>
             <div className="relative">
-              <Calendar className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+              <Calendar className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
               <input
                 type="number"
                 min="1"
                 required
                 value={durationDays}
                 onChange={e => setDurationDays(Number(e.target.value))}
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                className="input-field pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-              Rental Fee (USDT)
-            </label>
+            <FieldLabel>Rental Fee ($)</FieldLabel>
             <div className="relative">
-              <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+              <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
               <input
                 type="number"
-                min="1"
+                min="0"
                 required
                 value={rentalFee}
                 onChange={e => setRentalFee(Number(e.target.value))}
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                className="input-field pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-              Security Deposit (USDT)
-            </label>
+            <FieldLabel>Security Deposit ($)</FieldLabel>
             <div className="relative">
-              <ShieldCheck className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
+              <DollarSign className="absolute left-3.5 top-3.5 w-4 h-4 text-zinc-500" />
               <input
                 type="number"
                 min="0"
                 required
                 value={securityDeposit}
                 onChange={e => setSecurityDeposit(Number(e.target.value))}
-                className="w-full bg-slate-950/80 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                className="input-field pl-10"
               />
             </div>
           </div>
         </div>
 
-        {/* Upload Pickup Image */}
+        {/* Condition Proof Image */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Upload Initial Condition Image
-          </label>
-          <div className="border-2 border-dashed border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 text-center bg-slate-950/40 transition-colors cursor-pointer group">
-            <Upload className="w-8 h-8 text-slate-500 group-hover:text-emerald-400 mx-auto mb-2 transition-colors" />
-            <p className="text-xs text-slate-400">Click or drag image to document pre-rental condition</p>
-            {pickupImageUrl && (
-              <div className="mt-3 flex items-center justify-center gap-2 text-xs text-emerald-400 font-mono">
-                <Image className="w-4 h-4" /> Condition photo loaded
-              </div>
-            )}
+          <FieldLabel>Pickup Condition Photo Proof</FieldLabel>
+          <div className="flex items-center gap-4 p-3 bg-zinc-950/80 rounded-xl border border-zinc-800">
+            <img src={pickupImageUrl} alt="Pickup condition" className="w-14 h-14 object-cover rounded-lg" />
+            <div className="flex-1 min-w-0">
+              <span className="text-xs text-zinc-300 block truncate font-mono">{pickupImageUrl}</span>
+              <span className="text-[10px] text-blue-400 font-mono">Anchored to IPFS</span>
+            </div>
           </div>
         </div>
 
-        {/* Escrow Calculation Summary */}
-        <div className="p-4 bg-slate-950/80 rounded-xl border border-slate-800 space-y-2">
-          <div className="flex justify-between text-xs text-slate-400">
-            <span>Rental Fee Payout (to Owner):</span>
-            <span className="font-mono text-white">${rentalFee} USDT</span>
+        {/* Total Summary */}
+        <div className="p-4 bg-blue-500/10 rounded-xl border border-blue-500/20 flex items-center justify-between">
+          <div>
+            <span className="text-xs text-blue-300 block">Total Locked at Checkout</span>
+            <span className="text-xs text-zinc-400">Rental Fee + Security Deposit</span>
           </div>
-          <div className="flex justify-between text-xs text-slate-400">
-            <span>Refundable Collateral Deposit:</span>
-            <span className="font-mono text-white">${securityDeposit} USDT</span>
-          </div>
-          <div className="border-t border-slate-800 pt-2 flex justify-between text-sm font-bold">
-            <span className="text-slate-200">Total Funds to Lock:</span>
-            <span className="font-mono text-emerald-400">${totalAmount} USDT</span>
-          </div>
+          <span className="text-2xl font-black font-mono text-blue-400">${totalAmount} USDT</span>
         </div>
 
-        {/* Action Button */}
         <Button
           type="submit"
           variant="primary"
           size="lg"
-          className="w-full"
+          className="w-full justify-center"
           isLoading={txState.isPending}
-          leftIcon={<ShieldCheck className="w-5 h-5 text-slate-950" />}
         >
-          Create Rental Agreement
+          {txState.isPending ? 'Deploying Smart Contract...' : 'Create & Deploy Escrow'}
         </Button>
       </form>
     </Card>

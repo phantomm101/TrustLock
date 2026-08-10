@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useSearchParams } from "react-router-dom";
 import type { AgreementType } from "../types";
 import { RentalForm } from "../components/agreements/RentalForm";
 import { PurchaseForm } from "../components/agreements/PurchaseForm";
 import { FreelanceForm } from "../components/agreements/FreelanceForm";
+import { Badge } from "../components/shared/Badge";
 import {
   ArrowLeft,
   ChevronRight,
@@ -26,10 +27,10 @@ const TYPES = [
       "Security deposit management",
       "Document hash anchoring",
     ],
-    color: "#10b981",
-    bg: "rgba(16,185,129,0.08)",
-    border: "rgba(16,185,129,0.2)",
-    borderHover: "rgba(16,185,129,0.4)",
+    color: "#3b82f6",
+    bg: "rgba(59,130,246,0.08)",
+    border: "rgba(59,130,246,0.2)",
+    borderHover: "rgba(59,130,246,0.4)",
   },
   {
     key: "delivery" as AgreementType,
@@ -68,33 +69,24 @@ const TYPES = [
 ];
 
 export const CreateAgreement: React.FC = () => {
-  const [searchParams] = useSearchParams();
-  const initialType = (searchParams.get("type") as AgreementType) || null;
-  const [selectedType, setSelectedType] = useState<AgreementType | null>(
-    initialType,
-  );
-
-  useEffect(() => {
-    const queryType = searchParams.get("type") as AgreementType;
-    if (
-      queryType &&
-      ["saferent", "delivery", "freelance"].includes(queryType)
-    ) {
-      setSelectedType(queryType);
-    }
-  }, [searchParams]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawType = searchParams.get("type");
+  const selectedType =
+    rawType && TYPES.some((t) => t.key === rawType)
+      ? (rawType as AgreementType)
+      : null;
 
   return (
     <div
       className="min-h-screen px-5 sm:px-8 py-12 max-w-6xl mx-auto"
-      style={{ background: "#060810" }}
+      style={{ background: "#09090b" }}
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-10">
         <div>
           {selectedType ? (
             <button
-              onClick={() => setSelectedType(null)}
+              onClick={() => setSearchParams({})}
               className="flex items-center gap-2 text-sm font-medium mb-3 transition-all hover:opacity-70"
               style={{ color: "rgba(255,255,255,0.4)" }}
             >
@@ -104,7 +96,7 @@ export const CreateAgreement: React.FC = () => {
           ) : (
             <div
               className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest mb-3"
-              style={{ color: "#10b981" }}
+              style={{ color: "#3b82f6" }}
             >
               <span>Step 1 of 2</span>
               <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
@@ -113,7 +105,7 @@ export const CreateAgreement: React.FC = () => {
               </span>
             </div>
           )}
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+          <h1 className="font-instrument-serif text-4xl sm:text-5xl text-white">
             {selectedType
               ? `Configure ${TYPES.find((t) => t.key === selectedType)?.label}`
               : "Create Smart Escrow"}
@@ -142,12 +134,11 @@ export const CreateAgreement: React.FC = () => {
               features,
               color,
               bg,
-              border,
               borderHover,
             }) => (
               <button
                 key={key}
-                onClick={() => setSelectedType(key)}
+                onClick={() => setSearchParams({ type: key })}
                 className="group text-left rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 cursor-pointer relative overflow-hidden"
                 style={{
                   background:
@@ -158,7 +149,8 @@ export const CreateAgreement: React.FC = () => {
                   (e.currentTarget.style.borderColor = borderHover)
                 }
                 onMouseLeave={(e) =>
-                  (e.currentTarget.style.borderColor = "rgba(255,255,255,0.07)")
+                  (e.currentTarget.style.borderColor =
+                    "rgba(255,255,255,0.07)")
                 }
               >
                 {/* Glow top line */}
@@ -174,23 +166,21 @@ export const CreateAgreement: React.FC = () => {
                   className="w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all duration-300 group-hover:scale-110"
                   style={{
                     background: bg,
-                    border: `1px solid ${border}`,
+                    border: `1px solid ${color}40`,
                   }}
                 >
                   <Icon className="w-6 h-6" style={{ color }} />
                 </div>
 
                 {/* Tag */}
-                <div
-                  className="text-[10px] font-bold uppercase tracking-widest mb-2 px-2 py-0.5 rounded-full inline-block"
-                  style={{
-                    background: bg,
-                    border: `1px solid ${border}`,
-                    color,
-                  }}
+                <Badge
+                  bg={bg}
+                  border={`${color}30`}
+                  color={color}
+                  className="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest mb-2"
                 >
                   {sublabel}
-                </div>
+                </Badge>
 
                 <h3 className="text-xl font-bold text-white mb-3 transition-colors duration-200 group-hover:opacity-90">
                   {label}

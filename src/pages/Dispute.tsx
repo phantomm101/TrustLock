@@ -4,6 +4,7 @@ import { useContract } from '../hooks/useContract';
 import { useWallet } from '../hooks/useWallet';
 import { Card } from '../components/shared/Card';
 import { Button } from '../components/shared/Button';
+import { FieldLabel } from '../components/shared/FieldLabel';
 import { AlertTriangle, ArrowLeft, ShieldAlert, Scale, Upload, Gavel } from 'lucide-react';
 
 export const Dispute: React.FC = () => {
@@ -95,18 +96,18 @@ export const Dispute: React.FC = () => {
             {/* Proposed Payout Split Preview */}
             <div className="p-4 bg-slate-950/80 rounded-xl border border-slate-800 max-w-md mx-auto grid grid-cols-2 gap-4 text-xs font-mono text-left">
               <div>
-                <span className="text-slate-500 block">Owner Payout:</span>
-                <span className="text-emerald-400 font-bold text-base">
+                <span className="text-slate-300 block">Owner Payout:</span>
+                <span className="text-blue-400 font-bold text-base">
                   ${((agreement.totalAmount * existingDispute.damagePercentage!) / 100).toFixed(0)} USDT
                 </span>
-                <span className="text-[10px] text-slate-400 block">({existingDispute.damagePercentage}% claim)</span>
+                <span className="text-[10px] text-slate-300 block">({existingDispute.damagePercentage}% claim)</span>
               </div>
               <div className="border-l border-slate-800 pl-4">
-                <span className="text-slate-500 block">Renter Refund:</span>
+                <span className="text-slate-300 block">Renter Refund:</span>
                 <span className="text-cyan-400 font-bold text-base">
                   ${(agreement.totalAmount * (1 - existingDispute.damagePercentage! / 100)).toFixed(0)} USDT
                 </span>
-                <span className="text-[10px] text-slate-400 block">({100 - existingDispute.damagePercentage!}% return)</span>
+                <span className="text-[10px] text-slate-300 block">({100 - existingDispute.damagePercentage!}% return)</span>
               </div>
             </div>
           </div>
@@ -118,7 +119,7 @@ export const Dispute: React.FC = () => {
             {/* Image Comparison */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <span className="text-xs text-slate-400 font-medium block">Before Pickup Condition</span>
+                <span className="text-xs text-slate-300 font-medium block">Before Pickup Condition</span>
                 <img
                   src={existingDispute.beforeImageUrl || beforeImageUrl}
                   alt="Before condition"
@@ -137,7 +138,7 @@ export const Dispute: React.FC = () => {
 
             {/* Reason Text */}
             <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs">
-              <span className="text-slate-500 uppercase tracking-wider block mb-1">Dispute Statement</span>
+              <span className="text-slate-300 uppercase tracking-wider block mb-1">Dispute Statement</span>
               <p className="text-slate-300 leading-relaxed">{existingDispute.reason}</p>
             </div>
           </div>
@@ -152,7 +153,7 @@ export const Dispute: React.FC = () => {
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">File Escrow Dispute Claim</h2>
-              <p className="text-xs text-slate-400">Provide before & after image evidence for arbiter review.</p>
+              <p className="text-xs text-slate-300">Provide before & after image evidence for arbiter review.</p>
             </div>
           </div>
 
@@ -163,9 +164,7 @@ export const Dispute: React.FC = () => {
               
               {/* Before Image */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                  Before Image (Initial Condition)
-                </label>
+                <FieldLabel>Before Image (Initial Condition)</FieldLabel>
                 <div className="relative group">
                   <img
                     src={beforeImageUrl}
@@ -173,17 +172,15 @@ export const Dispute: React.FC = () => {
                     className="w-full h-40 object-cover rounded-xl border border-slate-800"
                   />
                   <div className="mt-2 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Verified Timestamp</span>
-                    <span className="font-mono text-emerald-400">Verified On-Chain</span>
+                    <span className="text-slate-300">Verified Timestamp</span>
+                    <span className="font-mono text-blue-400">Verified On-Chain</span>
                   </div>
                 </div>
               </div>
 
               {/* After Image */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                  After Image (Damage Evidence)
-                </label>
+                <FieldLabel>After Image (Damage Evidence)</FieldLabel>
                 <div className="border-2 border-dashed border-rose-500/30 hover:border-rose-500 rounded-xl p-3 text-center bg-slate-950/60 transition-colors">
                   <img
                     src={afterImageUrl}
@@ -220,7 +217,7 @@ export const Dispute: React.FC = () => {
                 className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-rose-500"
               />
 
-              <div className="flex justify-between text-[10px] text-slate-500 mt-1 font-mono">
+              <div className="flex justify-between text-[10px] text-slate-300 mt-1 font-mono">
                 <span>5% Minor Wear</span>
                 <span>50% Partial Damage</span>
                 <span>100% Total Loss</span>
@@ -230,9 +227,7 @@ export const Dispute: React.FC = () => {
 
             {/* Dispute Reason Textarea */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-                Detailed Dispute Statement for Arbiters
-              </label>
+              <FieldLabel>Detailed Dispute Statement for Arbiters</FieldLabel>
               <textarea
                 rows={4}
                 required

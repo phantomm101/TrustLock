@@ -1,33 +1,55 @@
-import React, { createContext, useState, useEffect, type ReactNode } from 'react';
+import React, { useState, useEffect, type ReactNode } from 'react';
 import type { WalletState } from '../types';
+import { WalletContext } from './wallet-context';
 import { getEthersBrowserProvider, shortenAddress, SUPPORTED_NETWORKS } from '../lib/ethers';
-
-interface WalletContextType {
-  wallet: WalletState;
-  connectWallet: () => Promise<void>;
-  disconnectWallet: () => void;
-  switchNetwork: (chainId: number) => Promise<void>;
-  simulateMockWallet: (customAddress?: string) => void;
-}
+import { CheckCircle2, X } from 'lucide-react';
 
 const DEFAULT_CONNECTED_ADDRESS = '0x71C4A51f28bB020436d40c6A4C2E4aF7E8159E42';
 
-export const WalletContext = createContext<WalletContextType | undefined>(undefined);
-
 export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [wallet, setWallet] = useState<WalletState>({
-    address: DEFAULT_CONNECTED_ADDRESS,
-    chainId: 11155111, // Sepolia
-    networkName: 'Sepolia Testnet',
-    balanceETH: '1.842',
-    balanceUSDT: '4,250.00',
-    isConnected: true,
-    isConnecting: false,
-    ensName: 'trustlock.eth',
+  const [confirmModalAddress, setConfirmModalAddress] = useState<string | null>(null);
+
+  const [wallet, setWallet] = useState<WalletState>(() => {
+    const savedAddress = localStorage.getItem('trustlock_wallet_address');
+    const savedConnected = localStorage.getItem('trustlock_wallet_connected');
+    
+    // Only connect automatically if explicitly connected previously
+    if (savedAddress && savedConnected === 'true') {
+      return {
+        address: savedAddress,
+        chainId: 11155111,
+        networkName: 'Sepolia Testnet',
+        balanceETH: '1.842',
+        balanceUSDT: '4,250.00',
+        isConnected: true,
+        isConnecting: false,
+        ensName: shortenAddress(savedAddress),
+      };
+    }
+
+    return {
+      address: null,
+      chainId: null,
+      networkName: 'Disconnected',
+      balanceETH: '0.00',
+      balanceUSDT: '0.00',
+      isConnected: false,
+      isConnecting: false,
+      ensName: null,
+    };
   });
 
   useEffect(() => {
-    // Check if window.ethereum exists and listen to account/chain changes
+    if (wallet.isConnected && wallet.address) {
+      localStorage.setItem('trustlock_wallet_address', wallet.address);
+      localStorage.setItem('trustlock_wallet_connected', 'true');
+    } else {
+      localStorage.removeItem('trustlock_wallet_address');
+      localStorage.setItem('trustlock_wallet_connected', 'false');
+    }
+  }, [wallet.isConnected, wallet.address]);
+
+  useEffect(() => {
     if (typeof window !== 'undefined' && (window as unknown as { ethereum?: { on: (event: string, cb: (...args: unknown[]) => void) => void } }).ethereum) {
       const eth = (window as unknown as { ethereum: { on: (event: string, cb: (...args: unknown[]) => void) => void } }).ethereum;
       
@@ -37,18 +59,24 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           setWallet(prev => ({
             ...prev,
             address: accs[0],
-            isConnected: true
+            isConnected: true,
+            ensName: shortenAddress(accs[0])
           }));
         } else {
-          setWallet(prev => ({
-            ...prev,
+          setWallet({
             address: null,
-            isConnected: false
-          }));
+            chainId: null,
+            networkName: 'Disconnected',
+            balanceETH: '0.00',
+            balanceUSDT: '0.00',
+            isConnected: false,
+            isConnecting: false,
+            ensName: null,
+          });
         }
       });
 
-      eth.on('chainChanged', (_chainIdHex: unknown) => {
+      eth.on('chainChanged', () => {
         window.location.reload();
       });
     }
@@ -76,8 +104,8 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
           isConnecting: false,
           ensName: shortenAddress(address),
         });
+        setConfirmModalAddress(address);
       } else {
-        // Fallback to demo simulated wallet if MetaMask is not detected
         setTimeout(() => {
           setWallet({
             address: DEFAULT_CONNECTED_ADDRESS,
@@ -89,11 +117,11 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             isConnecting: false,
             ensName: 'trustlock.eth',
           });
+          setConfirmModalAddress(DEFAULT_CONNECTED_ADDRESS);
         }, 600);
       }
     } catch (err) {
       console.error('Wallet connection failed', err);
-      // Fallback
       setWallet(prev => ({ ...prev, isConnecting: false }));
     }
   };
@@ -109,6 +137,8 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       isConnecting: false,
       ensName: null,
     });
+    localStorage.removeItem('trustlock_wallet_address');
+    localStorage.setItem('trustlock_wallet_connected', 'false');
   };
 
   const switchNetwork = async (chainId: number) => {
@@ -145,6 +175,11 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       isConnecting: false,
       ensName: shortenAddress(addr),
     });
+    setConfirmModalAddress(addr);
+  };
+
+  const closeConfirmationModal = () => {
+    setConfirmModalAddress(null);
   };
 
   return (
@@ -155,9 +190,36 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         disconnectWallet,
         switchNetwork,
         simulateMockWallet,
+        confirmModalAddress,
+        closeConfirmationModal,
       }}
     >
       {children}
+
+      {/* Confirmation Modal when Wallet Connects */}
+      {confirmModalAddress && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(9,9,11,0.85)', backdropFilter: 'blur(16px)' }}>
+          <div className="rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-center border border-blue-500/30" style={{ background: '#121215' }}>
+            <button onClick={closeConfirmationModal} className="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-white/10 text-zinc-400 hover:text-white transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+            <div className="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 mx-auto mb-4">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <h3 className="text-lg font-bold text-white font-sans mb-1">Wallet Connected!</h3>
+            <p className="text-xs text-zinc-400 mb-4">Your Web3 wallet has been authenticated and linked for escrow smart contracts.</p>
+            <div className="p-3 bg-white/5 rounded-xl border border-white/10 font-mono text-xs text-blue-300 mb-5 break-all">
+              {confirmModalAddress}
+            </div>
+            <button
+              onClick={closeConfirmationModal}
+              className="w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-500 to-cyan-400 text-black hover:opacity-90 transition-all shadow-md shadow-blue-500/20"
+            >
+              Continue to Application
+            </button>
+          </div>
+        </div>
+      )}
     </WalletContext.Provider>
   );
 };

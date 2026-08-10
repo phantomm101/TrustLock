@@ -23,9 +23,9 @@ export const WalletConnectButton: React.FC = () => {
         disabled={wallet.isConnecting}
         className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-95"
         style={{
-          background: 'linear-gradient(135deg, #10b981, #059669)',
-          color: '#000',
-          boxShadow: '0 0 20px rgba(16,185,129,0.25)',
+          background: 'linear-gradient(135deg, #3b82f6, #0284c7)',
+          color: '#fff',
+          boxShadow: '0 0 20px rgba(59,130,246,0.25)',
         }}
       >
         <Wallet className="w-4 h-4" />
@@ -46,7 +46,7 @@ export const WalletConnectButton: React.FC = () => {
         }}
       >
         <div className="dot-live" />
-        <span className="font-mono text-[13px]" style={{ color: '#10b981' }}>
+        <span className="font-mono text-[13px]" style={{ color: '#60a5fa' }}>
           {wallet.ensName || shortenAddress(wallet.address)}
         </span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} style={{ color: 'rgba(255,255,255,0.4)' }} />
@@ -65,12 +65,12 @@ export const WalletConnectButton: React.FC = () => {
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <div className="dot-live" />
-                  <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#10b981' }}>Connected</span>
+                  <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#60a5fa' }}>Connected</span>
                 </div>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full" style={{
-                  background: 'rgba(16,185,129,0.1)',
-                  border: '1px solid rgba(16,185,129,0.2)',
-                  color: '#10b981',
+                  background: 'rgba(59,130,246,0.1)',
+                  border: '1px solid rgba(59,130,246,0.2)',
+                  color: '#60a5fa',
                 }}>
                   {wallet.networkName}
                 </span>
@@ -83,7 +83,7 @@ export const WalletConnectButton: React.FC = () => {
                 </span>
                 <div className="flex items-center gap-1">
                   <button onClick={copyAddress} className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
-                    {copied ? <Check className="w-3.5 h-3.5" style={{ color: '#10b981' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />}
+                    {copied ? <Check className="w-3.5 h-3.5" style={{ color: '#60a5fa' }} /> : <Copy className="w-3.5 h-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />}
                   </button>
                   <a href={`https://sepolia.etherscan.io/address/${wallet.address}`} target="_blank" rel="noreferrer" className="p-1.5 rounded-lg transition-colors hover:bg-white/5">
                     <ExternalLink className="w-3.5 h-3.5" style={{ color: 'rgba(255,255,255,0.4)' }} />
@@ -101,7 +101,7 @@ export const WalletConnectButton: React.FC = () => {
                 </div>
                 <div className="p-2.5 rounded-xl" style={{ background: 'rgba(255,255,255,0.03)' }}>
                   <div className="text-[10px] uppercase tracking-wider mb-1" style={{ color: 'rgba(255,255,255,0.35)' }}>USDT</div>
-                  <div className="font-mono font-bold text-sm" style={{ color: '#10b981' }}>${wallet.balanceUSDT}</div>
+                  <div className="font-mono font-bold text-sm" style={{ color: '#60a5fa' }}>${wallet.balanceUSDT}</div>
                 </div>
               </div>
             </div>
@@ -116,9 +116,9 @@ export const WalletConnectButton: React.FC = () => {
                     onClick={() => { switchNetwork(net.id); setIsOpen(false); }}
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all text-left"
                     style={{
-                      background: wallet.chainId === net.id ? 'rgba(16,185,129,0.1)' : 'transparent',
-                      border: wallet.chainId === net.id ? '1px solid rgba(16,185,129,0.2)' : '1px solid transparent',
-                      color: wallet.chainId === net.id ? '#10b981' : 'rgba(255,255,255,0.5)',
+                      background: wallet.chainId === net.id ? 'rgba(59,130,246,0.1)' : 'transparent',
+                      border: wallet.chainId === net.id ? '1px solid rgba(59,130,246,0.2)' : '1px solid transparent',
+                      color: wallet.chainId === net.id ? '#60a5fa' : 'rgba(255,255,255,0.5)',
                     }}
                   >
                     <span>{net.name}</span>

@@ -4,6 +4,7 @@ import { useContract } from '../../hooks/useContract';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../shared/Button';
 import { Card } from '../shared/Card';
+import { FieldLabel } from '../shared/FieldLabel';
 import { Code2, Plus, Trash2, DollarSign, User, FileCode } from 'lucide-react';
 
 interface MilestoneInput {
@@ -83,9 +84,7 @@ export const FreelanceForm: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Project Title */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Project Title
-          </label>
+          <FieldLabel>Project Title</FieldLabel>
           <div className="relative">
             <FileCode className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
             <input
@@ -101,9 +100,7 @@ export const FreelanceForm: React.FC = () => {
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Project Scope & Specifications
-          </label>
+          <FieldLabel>Project Scope & Specifications</FieldLabel>
           <textarea
             rows={2}
             value={description}
@@ -115,9 +112,7 @@ export const FreelanceForm: React.FC = () => {
 
         {/* Freelancer Wallet */}
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Freelancer Ethereum Address
-          </label>
+          <FieldLabel>Freelancer Ethereum Address</FieldLabel>
           <div className="relative">
             <User className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-500" />
             <input

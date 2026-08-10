@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useContract } from "../hooks/useContract";
 import { AgreementCard } from "../components/agreements/AgreementCard";
 import { ReputationCard } from "../components/reputation/ReputationCard";
+import { StatCard } from "../components/shared/StatCard";
 import type { AgreementType } from "../types";
 import {
   Plus,
@@ -19,8 +20,8 @@ import {
 } from "lucide-react";
 
 const TAB_CONFIG = [
-  { key: "all", label: "All Deals", color: "#10b981" },
-  { key: "saferent", label: "SafeRent", icon: Home, color: "#10b981" },
+  { key: "all", label: "All Deals", color: "#3b82f6" },
+  { key: "saferent", label: "SafeRent", icon: Home, color: "#3b82f6" },
   { key: "delivery", label: "Delivery", icon: Package, color: "#06b6d4" },
   { key: "freelance", label: "Freelance", icon: Briefcase, color: "#8b5cf6" },
   { key: "disputed", label: "Disputed", icon: AlertTriangle, color: "#f43f5e" },
@@ -63,30 +64,24 @@ export const Dashboard: React.FC = () => {
   });
 
   return (
-    <div
-      className="min-h-screen px-5 sm:px-8 py-10 max-w-7xl mx-auto space-y-8"
-      style={{ background: "#060810" }}
-    >
+    <div className="min-h-screen px-5 sm:px-8 py-10 max-w-7xl mx-auto space-y-8" style={{ background: '#09090b' }}>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Dashboard
-          </h1>
+          <h1 className="font-instrument-serif text-3xl sm:text-4xl text-white">Dashboard</h1>
           <p
             className="text-sm mt-1"
-            style={{ color: "rgba(255,255,255,0.35)" }}
+            style={{ color: "rgba(255,255,255,0.55)" }}
           >
             Manage your active smart contract escrows
           </p>
         </div>
         <Link
           to="/create"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-95 self-start"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all duration-200 active:scale-95 self-start shadow-lg shadow-blue-500/20"
           style={{
-            background: "linear-gradient(135deg, #10b981, #059669)",
-            color: "#000",
-            boxShadow: "0 0 20px rgba(16,185,129,0.2)",
+            background: "linear-gradient(135deg, #3b82f6, #0284c7)",
+            color: "#fff",
           }}
         >
           <Plus className="w-4 h-4" />
@@ -102,9 +97,9 @@ export const Dashboard: React.FC = () => {
             value: activeCount,
             sub: "In progress",
             icon: Clock,
-            color: "#10b981",
-            bg: "rgba(16,185,129,0.08)",
-            border: "rgba(16,185,129,0.15)",
+            color: "#3b82f6",
+            bg: "rgba(59,130,246,0.08)",
+            border: "rgba(59,130,246,0.2)",
           },
           {
             label: "Locked Funds",
@@ -113,7 +108,7 @@ export const Dashboard: React.FC = () => {
             icon: Lock,
             color: "#06b6d4",
             bg: "rgba(6,182,212,0.08)",
-            border: "rgba(6,182,212,0.15)",
+            border: "rgba(6,182,212,0.2)",
           },
           {
             label: "Completed",
@@ -122,7 +117,7 @@ export const Dashboard: React.FC = () => {
             icon: CheckCircle2,
             color: "#8b5cf6",
             bg: "rgba(139,92,246,0.08)",
-            border: "rgba(139,92,246,0.15)",
+            border: "rgba(139,92,246,0.2)",
           },
           {
             label: "Reputation",
@@ -131,42 +126,21 @@ export const Dashboard: React.FC = () => {
             icon: Award,
             color: "#f59e0b",
             bg: "rgba(245,158,11,0.08)",
-            border: "rgba(245,158,11,0.15)",
+            border: "rgba(245,158,11,0.2)",
           },
         ].map(({ label, value, sub, icon: Icon, color, bg, border }) => (
-          <div
+          <StatCard
             key={label}
-            className="rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5"
-            style={{
-              background:
-                "linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%)",
-              border: `1px solid rgba(255,255,255,0.06)`,
-            }}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <span
-                className="text-xs font-semibold uppercase tracking-widest"
-                style={{ color: "rgba(255,255,255,0.35)" }}
-              >
-                {label}
-              </span>
-              <div
-                className="w-8 h-8 rounded-xl flex items-center justify-center"
-                style={{ background: bg, border: `1px solid ${border}` }}
-              >
-                <Icon className="w-4 h-4" style={{ color }} />
-              </div>
-            </div>
-            <div className="font-mono text-2xl font-black" style={{ color }}>
-              {value}
-            </div>
-            <div
-              className="text-xs mt-1"
-              style={{ color: "rgba(255,255,255,0.35)" }}
-            >
-              {sub}
-            </div>
-          </div>
+            label={label}
+            value={value}
+            sub={sub}
+            color={color}
+            icon={Icon}
+            iconBg={bg}
+            iconBorder={border}
+            valueClassName="text-2xl"
+            hoverEffect
+          />
         ))}
       </div>
 
@@ -197,12 +171,12 @@ export const Dashboard: React.FC = () => {
                       border: isActive
                         ? `1px solid ${color}40`
                         : "1px solid transparent",
-                      color: isActive ? color : "rgba(255,255,255,0.4)",
+                      color: isActive ? color : "rgba(255,255,255,0.6)",
                     }}
                   >
                     {label}
                     {key === "all" && (
-                      <span className="ml-1.5 opacity-60">
+                      <span className="ml-1.5 opacity-80">
                         ({agreements.length})
                       </span>
                     )}
@@ -214,7 +188,7 @@ export const Dashboard: React.FC = () => {
             <div className="relative ml-auto">
               <Search
                 className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
-                style={{ color: "rgba(255,255,255,0.25)" }}
+                style={{ color: "rgba(255,255,255,0.45)" }}
               />
               <input
                 type="text"
@@ -245,7 +219,7 @@ export const Dashboard: React.FC = () => {
               </h3>
               <p
                 className="text-xs mb-4"
-                style={{ color: "rgba(255,255,255,0.3)" }}
+                style={{ color: "rgba(255,255,255,0.5)" }}
               >
                 No escrow agreements match your current filters.
               </p>
@@ -253,9 +227,9 @@ export const Dashboard: React.FC = () => {
                 to="/create"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold"
                 style={{
-                  background: "rgba(16,185,129,0.1)",
-                  border: "1px solid rgba(16,185,129,0.2)",
-                  color: "#10b981",
+                  background: "rgba(59,130,246,0.1)",
+                  border: "1px solid rgba(59,130,246,0.2)",
+                  color: "#3b82f6",
                 }}
               >
                 <Plus className="w-3.5 h-3.5" />

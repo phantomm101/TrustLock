@@ -391,6 +391,31 @@ export function useContract() {
     });
   };
 
+  // Edit / Update an existing agreement
+  const updateAgreement = async (id: string, updatedFields: Partial<Agreement>) => {
+    await executeSimulatedTx('updating contract terms on-chain', () => {
+      const updated = agreements.map(ag => {
+        if (ag.id === id) {
+          return {
+            ...ag,
+            ...updatedFields,
+            updatedAt: new Date().toISOString(),
+          };
+        }
+        return ag;
+      });
+      saveAgreements(updated);
+    });
+  };
+
+  // Delete / Cancel an agreement
+  const deleteAgreement = async (id: string) => {
+    await executeSimulatedTx('cancelling & purging contract record', () => {
+      const filtered = agreements.filter(ag => ag.id !== id);
+      saveAgreements(filtered);
+    });
+  };
+
   const getAgreementById = (id: string): Agreement | undefined => {
     return agreements.find(ag => ag.id === id);
   };
@@ -408,6 +433,8 @@ export function useContract() {
     submitMilestone,
     approveMilestone,
     submitDispute,
+    updateAgreement,
+    deleteAgreement,
     getAgreementById,
   };
 }
