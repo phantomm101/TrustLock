@@ -2,6 +2,13 @@ import { DealType, Status } from '../config/contract';
 
 export interface Agreement {
   id: number;
+  /**
+   * Per-account agreement number (1-based) for the wallet currently viewing.
+   * Each account numbers its own agreements independently (1, 2, 3…), unlike the
+   * global on-chain `id`. Absent when no account is active or the agreement
+   * doesn't involve the active account — fall back to `id` in that case.
+   */
+  accountSeq?: number;
   dealType: DealType;
   payer: string;
   payee: string;
@@ -49,12 +56,6 @@ export interface Milestone {
   submittedAt: number;
   approved: boolean;
   released: boolean;
-}
-
-export interface DisputeResolution {
-  agreementId: number;
-  payerRefundEth: string;
-  payeePayoutEth: string;
 }
 
 export type UserRole = 'all' | 'payer' | 'payee' | 'arbiter' | 'agent';

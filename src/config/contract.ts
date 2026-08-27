@@ -28,6 +28,13 @@ export const DEAL_TYPE_LABELS: Record<DealType, string> = {
   [DealType.FREELANCE]: 'Freelance Escrow',
 };
 
+/** Theme/query key per deal type — drives product identity on create + detail pages. */
+export const DEAL_TYPE_THEME: Record<DealType, string> = {
+  [DealType.RENTAL]: 'rental',
+  [DealType.PURCHASE]: 'purchase',
+  [DealType.FREELANCE]: 'freelance',
+};
+
 export const DEAL_TYPE_DESCRIPTIONS: Record<DealType, string> = {
   [DealType.RENTAL]: 'Rentals & purchases with security deposits & condition photo hashing.',
   [DealType.PURCHASE]: 'E-Commerce purchases with dual QR verification and live tracking.',
@@ -46,14 +53,14 @@ export const STATUS_LABELS: Record<Status, string> = {
   [Status.CANCELLED]: 'Cancelled',
 };
 
-export const STATUS_COLORS: Record<Status, { bg: string; text: string; border: string }> = {
-  [Status.CREATED]: { bg: 'rgba(59, 130, 246, 0.1)', text: '#60A5FA', border: 'rgba(59, 130, 246, 0.3)' },
-  [Status.ACTIVE]: { bg: 'rgba(16, 185, 129, 0.1)', text: '#34D399', border: 'rgba(16, 185, 129, 0.3)' },
-  [Status.IN_TRANSIT]: { bg: 'rgba(245, 158, 11, 0.1)', text: '#FBBF24', border: 'rgba(245, 158, 11, 0.3)' },
-  [Status.DELIVERED]: { bg: 'rgba(168, 85, 247, 0.1)', text: '#C084FC', border: 'rgba(168, 85, 247, 0.3)' },
-  [Status.RETURNED]: { bg: 'rgba(14, 165, 233, 0.1)', text: '#38BDF8', border: 'rgba(14, 165, 233, 0.3)' },
-  [Status.DISPUTED]: { bg: 'rgba(239, 68, 68, 0.15)', text: '#F87171', border: 'rgba(239, 68, 68, 0.4)' },
-  [Status.RESOLVED]: { bg: 'rgba(236, 72, 153, 0.1)', text: '#F472B6', border: 'rgba(236, 72, 153, 0.3)' },
-  [Status.RELEASED]: { bg: 'rgba(34, 197, 94, 0.15)', text: '#4ADE80', border: 'rgba(34, 197, 94, 0.4)' },
-  [Status.CANCELLED]: { bg: 'rgba(107, 114, 128, 0.1)', text: '#9CA3AF', border: 'rgba(107, 114, 128, 0.3)' },
+export const STATUS_COLORS: Record<Status, { bg: string; text: string; border: string; dot: string }> = {
+  [Status.CREATED]: { bg: '#EFF8FF', text: '#175CD3', border: '#B2DDFF', dot: '#2E90FA' },
+  [Status.ACTIVE]: { bg: '#ECFDF3', text: '#067647', border: '#ABEFC6', dot: '#12B76A' },
+  [Status.IN_TRANSIT]: { bg: '#FFFAEB', text: '#B54708', border: '#FEDF89', dot: '#F79009' },
+  [Status.DELIVERED]: { bg: '#F9F5FF', text: '#6941C6', border: '#E9D7FE', dot: '#9E77ED' },
+  [Status.RETURNED]: { bg: '#F0F9FF', text: '#026AA2', border: '#BAE6FD', dot: '#0BA5EC' },
+  [Status.DISPUTED]: { bg: '#FEF3F2', text: '#B42318', border: '#FECDCA', dot: '#F04438' },
+  [Status.RESOLVED]: { bg: '#FDF2FA', text: '#C11574', border: '#FCCEEE', dot: '#EE46BC' },
+  [Status.RELEASED]: { bg: '#ECFDF3', text: '#067647', border: '#ABEFC6', dot: '#12B76A' },
+  [Status.CANCELLED]: { bg: '#F2F4F7', text: '#475467', border: '#EAECF0', dot: '#98A2B3' },
 };

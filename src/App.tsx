@@ -1,246 +1,287 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Web3Provider, useWeb3 } from './context/Web3Context';
-import { Header } from './components/Header';
-import { DashboardStats } from './components/DashboardStats';
-import { AgreementCard } from './components/AgreementCard';
-import { CreateAgreementModal } from './components/CreateAgreementModal';
-import { AgreementDetailModal } from './components/AgreementDetailModal';
-import { DisputePortal } from './components/DisputePortal';
+import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
 import { ToastContainer } from './components/Toast';
-import { DealType, DEAL_TYPE_LABELS, Status } from './config/contract';
-import { Agreement } from './types/trustlock';
-import {
-  ShieldCheck,
-  PlusCircle,
-  Search,
-  Scale,
-  Shield,
-  Truck,
-  Briefcase,
-  Grid,
-  Sparkles,
-  RefreshCw,
-  FolderOpen
-} from 'lucide-react';
+import { TxStatusBanner } from './components/shared/TxStatusBanner';
+import { RouteErrorBoundary } from './components/shared/RouteErrorBoundary';
+import { NotFound } from './pages/NotFoundPage';
+import { AlertTriangle } from 'lucide-react';
 
-const DashboardContent: React.FC = () => {
-  const { agreements, loadingAgreements, account, activeRole } = useWeb3();
+// Route-level code splitting: page-only libs (html5-qrcode, qrcode.react) load on demand.
+// lazyWithRetry makes chunk loading resilient: transient failures retry, and a stale
+// cached chunk from an old deploy triggers one hard reload before giving up.
+const lazyWithRetry = <T extends React.ComponentType<any>>(factory: () => Promise<{ default: T }>) => {
+  let attempts = 0;
+  return lazy(() =>
+    factory().catch(async (err) => {
+      attempts += 1;
+      if (attempts < 3) {
+        // Transient network failure — back off briefly and try again.
+        await new Promise((r) => setTimeout(r, 400 * attempts));
+        return factory();
+      }
+      // Persistent failure usually means this browser cached an old build. Reload
+      // at most once per session to pick up the fresh index.html + chunks; if it
+      // still fails, surface the error boundary instead of looping forever.
+      if (!sessionStorage.getItem('tl_chunk_reloaded')) {
+        sessionStorage.setItem('tl_chunk_reloaded', '1');
+        window.location.reload();
+      }
+      return Promise.reject(err);
+    })
+  );
+};
 
-  const [activeTab, setActiveTab] = useState<'all' | 'rentals' | 'purchases' | 'freelance' | 'disputes'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+const Landing = lazyWithRetry(() => import('./pages/Landing').then((m) => ({ default: m.Landing })));
+const ConnectPage = lazyWithRetry(() => import('./pages/ConnectPage').then((m) => ({ default: m.ConnectPage })));
+const DashboardPage = lazyWithRetry(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const CreateAgreementPage = lazyWithRetry(() => import('./pages/CreateAgreementPage').then((m) => ({ default: m.CreateAgreementPage })));
+const AgreementDetailPage = lazyWithRetry(() => import('./pages/AgreementDetailPage').then((m) => ({ default: m.AgreementDetailPage })));
+const DisputePage = lazyWithRetry(() => import('./pages/DisputePage').then((m) => ({ default: m.DisputePage })));
+const ArbiterPortalPage = lazyWithRetry(() => import('./pages/ArbiterPortalPage').then((m) => ({ default: m.ArbiterPortalPage })));
+const ProfilePage = lazyWithRetry(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [selectedAgreement, setSelectedAgreement] = useState<Agreement | null>(null);
+/** Only authenticated (wallet + signature + profile) users pass. */
+const Protected: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { authStatus } = useWeb3();
+  const location = useLocation();
 
-  // Filter logic
-  const filteredAgreements = agreements.filter((a) => {
-    // 1. Deal type tab filter
-    if (activeTab === 'rentals' && a.dealType !== DealType.RENTAL) return false;
-    if (activeTab === 'purchases' && a.dealType !== DealType.PURCHASE) return false;
-    if (activeTab === 'freelance' && a.dealType !== DealType.FREELANCE) return false;
-
-    // 2. Role filter
-    if (account) {
-      const userAddr = account.toLowerCase();
-      if (activeRole === 'payer' && a.payer.toLowerCase() !== userAddr) return false;
-      if (activeRole === 'payee' && a.payee.toLowerCase() !== userAddr) return false;
+  // Remember where the user was heading so the connect flow can send them straight
+  // back there (e.g. SafeRent from the product dropdown) instead of the dashboard.
+  useEffect(() => {
+    if (authStatus !== 'verified') {
+      sessionStorage.setItem('tl_redirect', location.pathname + location.search);
     }
+  }, [authStatus, location.pathname, location.search]);
 
-    // 3. Status filter
-    if (statusFilter !== 'all' && a.status !== parseInt(statusFilter)) return false;
+  if (authStatus !== 'verified') {
+    return <Navigate to="/connect" replace />;
+  }
+  return <>{children}</>;
+};
 
-    // 4. Search query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const titleMatch = (a.title || '').toLowerCase().includes(q);
-      const idMatch = a.id.toString().includes(q);
-      const payerMatch = a.payer.toLowerCase().includes(q);
-      const payeeMatch = a.payee.toLowerCase().includes(q);
-      return titleMatch || idMatch || payerMatch || payeeMatch;
+/** Resets scroll position on navigation — SPAs otherwise keep the old scroll
+ *  offset, so clicking a link at the bottom of a long page (e.g. in the footer)
+ *  lands you mid-page on the next route. Hash links (like /#how) scroll to that
+ *  section instead, retrying until lazily-loaded routes have mounted. */
+const ScrollToTop: React.FC = () => {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
     }
+    const id = hash.slice(1);
+    let cancelled = false;
+    let attempts = 0;
+    const tryScroll = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (!cancelled && attempts++ < 60) {
+        window.requestAnimationFrame(tryScroll);
+      } else {
+        // Stale hash (no such section) — land at the top instead.
+        window.scrollTo(0, 0);
+      }
+    };
+    tryScroll();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, hash]);
 
-    return true;
-  });
+  return null;
+};
 
+/** Restores the scroll position a user left off at after a full page refresh.
+ *  Position is saved per route (throttled via rAF), and restored on the initial
+ *  load once the lazily-loaded page has rendered enough to scroll that far. */
+const ScrollRestore: React.FC = () => {
+  const { pathname, hash } = useLocation();
+  const isFirstLoad = useRef(true);
+
+  // Persist the current scroll position so a refresh can land back here.
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        sessionStorage.setItem(`tl_scroll:${pathname}`, String(window.scrollY));
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, [pathname]);
+
+  // On initial mount only: jump back to the saved position (after lazy content mounts).
+  useEffect(() => {
+    if (!isFirstLoad.current) return;
+    isFirstLoad.current = false;
+    // A hash anchor has its own scroll target — let ScrollToTop handle it.
+    if (hash) return;
+    const saved = Number(sessionStorage.getItem(`tl_scroll:${pathname}`));
+    if (!saved) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    const tryRestore = () => {
+      if (cancelled) return;
+      // The page is scrollable (or we gave up waiting) — restore now.
+      if (document.documentElement.scrollHeight > window.innerHeight || attempts++ > 60) {
+        window.scrollTo(0, saved);
+      } else {
+        window.requestAnimationFrame(tryRestore);
+      }
+    };
+    tryRestore();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname, hash]);
+
+  return null;
+};
+
+/** Prompts to switch to Sepolia when connected to another chain. */
+const NetworkBanner: React.FC = () => {
+  const { account, chainId, networkName, isSepolia, ensureSepolia } = useWeb3();
+  // chainId === null means the network hasn't been read yet (e.g. mid session
+  // restore) — don't show a misleading "connected to Not connected" banner.
+  if (!account || chainId === null || isSepolia) return null;
   return (
-    <div className="app-layout">
-      <Header onOpenCreateModal={() => setIsCreateModalOpen(true)} />
-
-      <main className="main-container">
-        {/* Top Hero Banner */}
-        <section className="hero-banner">
-          <div className="hero-content">
-            <div className="hero-tag">
-              <Sparkles size={14} className="text-emerald" />
-              <span>EAG Hackathon 2026 — Shared Escrow Engine</span>
-            </div>
-            <h2 className="hero-heading">
-              Don't send money to a person. <br />
-              <span className="gradient-text">Send it to code that only releases when both sides keep their word.</span>
-            </h2>
-            <p className="hero-subtext">
-              TrustLock secures rentals, e-commerce deliveries, and freelance milestone contracts with on-chain Ethereum cryptographic guarantees.
-            </p>
-          </div>
-
-          <div className="hero-actions">
-            <button className="btn-primary btn-hero" onClick={() => setIsCreateModalOpen(true)}>
-              <PlusCircle size={20} />
-              <span>Create Escrow Deal</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Live Metrics Grid */}
-        <DashboardStats />
-
-        {/* Navigation & Controls Bar */}
-        <section className="controls-bar">
-          <div className="category-tabs">
-            <button
-              className={`cat-tab ${activeTab === 'all' ? 'active' : ''}`}
-              onClick={() => setActiveTab('all')}
-            >
-              <Grid size={16} />
-              <span>All Agreements</span>
-            </button>
-            <button
-              className={`cat-tab ${activeTab === 'rentals' ? 'active' : ''}`}
-              onClick={() => setActiveTab('rentals')}
-            >
-              <Shield size={16} className="text-emerald" />
-              <span>SafeRent</span>
-            </button>
-            <button
-              className={`cat-tab ${activeTab === 'purchases' ? 'active' : ''}`}
-              onClick={() => setActiveTab('purchases')}
-            >
-              <Truck size={16} className="text-amber" />
-              <span>Verified Delivery</span>
-            </button>
-            <button
-              className={`cat-tab ${activeTab === 'freelance' ? 'active' : ''}`}
-              onClick={() => setActiveTab('freelance')}
-            >
-              <Briefcase size={16} className="text-purple" />
-              <span>Freelance Escrow</span>
-            </button>
-            <button
-              className={`cat-tab cat-tab-disputes ${activeTab === 'disputes' ? 'active' : ''}`}
-              onClick={() => setActiveTab('disputes')}
-            >
-              <Scale size={16} className="text-rose" />
-              <span>Arbiter Portal</span>
-            </button>
-          </div>
-
-          {activeTab !== 'disputes' && (
-            <div className="filter-controls">
-              <div className="search-box">
-                <Search size={16} className="search-icon" />
-                <input
-                  type="text"
-                  placeholder="Search by title, ID, or wallet..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="search-input"
-                />
-              </div>
-
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="status-select"
-              >
-                <option value="all">All Statuses</option>
-                <option value="0">Created</option>
-                <option value="1">Active</option>
-                <option value="2">In Transit</option>
-                <option value="3">Delivered</option>
-                <option value="4">Returned</option>
-                <option value="5">Disputed</option>
-                <option value="7">Released</option>
-              </select>
-            </div>
-          )}
-        </section>
-
-        {/* Content View: Arbiter Center vs Agreements Grid */}
-        {activeTab === 'disputes' ? (
-          <DisputePortal />
-        ) : (
-          <section className="agreements-section">
-            {loadingAgreements ? (
-              <div className="loading-state-box">
-                <RefreshCw size={32} className="spin text-emerald" />
-                <p>Loading smart contract escrows from Ethereum...</p>
-              </div>
-            ) : filteredAgreements.length > 0 ? (
-              <div className="agreements-grid">
-                {filteredAgreements.map((agreement) => (
-                  <AgreementCard
-                    key={agreement.id}
-                    agreement={agreement}
-                    onSelect={(a) => setSelectedAgreement(a)}
-                    currentUserAddress={account}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="empty-state-box">
-                <FolderOpen size={48} className="text-muted" />
-                <h3>No Agreements Found</h3>
-                <p>
-                  {agreements.length === 0
-                    ? 'No escrow agreements have been deployed to the smart contract yet.'
-                    : 'No agreements match your active search or filter criteria.'}
-                </p>
-                <button
-                  className="btn-primary mt-4"
-                  onClick={() => setIsCreateModalOpen(true)}
-                >
-                  <PlusCircle size={18} /> Create New Escrow Deal
-                </button>
-              </div>
-            )}
-          </section>
-        )}
-      </main>
-
-      {/* Footer */}
-      <footer className="app-footer">
-        <div className="footer-container">
-          <div className="footer-brand">
-            <ShieldCheck size={20} className="text-emerald" />
-            <span>TrustLock Escrow Protocol</span>
-          </div>
-          <p className="footer-copy">
-            Contract Address: <span className="font-mono">0x92B5c4bE63697b0b2b66023f05ef1DfF1eAca489</span> | Built for EAG Hackathon 2026
-          </p>
-        </div>
-      </footer>
-
-      {/* Modals & Toasts */}
-      <CreateAgreementModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      />
-
-      <AgreementDetailModal
-        agreement={selectedAgreement}
-        onClose={() => setSelectedAgreement(null)}
-      />
-
-      <ToastContainer />
+    <div className="tl-container" style={{ paddingTop: 16 }}>
+      <div className="network-banner" role="alert">
+        <span className="network-banner__text">
+          <AlertTriangle size={16} />
+          TrustLock runs on Sepolia. You are connected to {networkName}.
+        </span>
+        <button className="btn btn--secondary btn--sm" onClick={ensureSepolia}>
+          Switch to Sepolia
+        </button>
+      </div>
     </div>
   );
 };
 
+const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <>
+    <a href="#main" className="skip-link">
+      Skip to content
+    </a>
+    <Navbar />
+    <NetworkBanner />
+    <main id="main">
+      <TxStatusBanner />
+      {children}
+    </main>
+    <Footer />
+    <ToastContainer />
+  </>
+);
+
+const PageLoader: React.FC = () => (
+  <div
+    className="loading-state"
+    role="status"
+    style={{
+      position: 'fixed',
+      inset: 0,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: '100vh',
+    }}
+  >
+    <span className="loading-state__spinner" aria-hidden="true" />
+    <span>Loading…</span>
+  </div>
+);
+
 export function App() {
   return (
     <Web3Provider>
-      <DashboardContent />
+      <BrowserRouter>
+        <ScrollToTop />
+        <ScrollRestore />
+        <RouteErrorBoundary>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/connect" element={<ConnectPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <Protected>
+                <AppShell>
+                  <DashboardPage />
+                </AppShell>
+              </Protected>
+            }
+          />
+          <Route
+            path="/create"
+            element={
+              <Protected>
+                <AppShell>
+                  <CreateAgreementPage />
+                </AppShell>
+              </Protected>
+            }
+          />
+          <Route
+            path="/agreement/:id"
+            element={
+              <Protected>
+                <AppShell>
+                  <AgreementDetailPage />
+                </AppShell>
+              </Protected>
+            }
+          />
+          <Route
+            path="/dispute/:id"
+            element={
+              <Protected>
+                <AppShell>
+                  <DisputePage />
+                </AppShell>
+              </Protected>
+            }
+          />
+          <Route
+            path="/arbiter"
+            element={
+              <Protected>
+                <AppShell>
+                  <ArbiterPortalPage />
+                </AppShell>
+              </Protected>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <Protected>
+                <AppShell>
+                  <ProfilePage />
+                </AppShell>
+              </Protected>
+            }
+          />
+          <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+        </RouteErrorBoundary>
+      </BrowserRouter>
     </Web3Provider>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Navigation, MapPin, Truck, CheckCircle2, Clock } from 'lucide-react';
 
 interface LiveMapTrackerProps {
@@ -8,104 +8,57 @@ interface LiveMapTrackerProps {
   isDelivered: boolean;
 }
 
-export const LiveMapTracker: React.FC<LiveMapTrackerProps> = ({
-  agreementId,
-  itemTitle,
-  isPickedUp,
-  isDelivered,
-}) => {
-  const [progress, setProgress] = useState(isDelivered ? 100 : isPickedUp ? 45 : 10);
-
-  useEffect(() => {
-    if (isDelivered) {
-      setProgress(100);
-      return;
-    }
-
-    if (!isPickedUp) {
-      setProgress(15);
-      return;
-    }
-
-    // Animate moving vehicle
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 90) return 45; // loop smoothly between 45% and 90% while in transit
-        return prev + 2;
-      });
-    }, 1500);
-
-    return () => clearInterval(interval);
-  }, [isPickedUp, isDelivered]);
+/** Delivery progress visual — position is derived from on-chain state, not ambient animation. */
+export const LiveMapTracker: React.FC<LiveMapTrackerProps> = ({ isPickedUp, isDelivered }) => {
+  const progress = isDelivered ? 100 : isPickedUp ? 55 : 12;
 
   return (
-    <div className="live-map-container">
-      <div className="live-map-header">
-        <div className="map-title-row">
-          <Navigation className="text-amber animate-pulse" size={18} />
-          <span className="map-title">Live Delivery GPS Tracking</span>
-          <span className="live-pill">
-            <span className="live-dot"></span> LIVE
-          </span>
+    <div className="live-map">
+      <div className="live-map__header">
+        <div className="live-map__title">
+          <Navigation size={16} style={{ color: 'var(--text-muted)' }} />
+          Delivery progress
         </div>
-        <span className="map-eta">
-          <Clock size={12} /> ETA: {isDelivered ? 'Arrived' : isPickedUp ? 'Approx. 24 mins' : 'Awaiting Pickup'}
+        <span className="live-map__eta">
+          <Clock size={12} /> {isDelivered ? 'Delivered' : isPickedUp ? 'In transit' : 'Awaiting pickup'}
         </span>
       </div>
 
-      {/* Map Visual Graphic */}
-      <div className="map-visual-box">
-        {/* Grid lines styling */}
-        <div className="map-grid-overlay"></div>
+      <div className="live-map__track">
+        <div className="route-track" />
+        <div className="route-track__fill" style={{ width: `${progress}%` }} />
 
-        {/* Route Line */}
-        <div className="route-line-bg"></div>
-        <div
-          className="route-line-progress"
-          style={{ width: `${progress}%` }}
-        ></div>
-
-        {/* Origin Pin */}
-        <div className={`map-pin-node node-start ${isPickedUp ? 'active' : ''}`}>
-          <div className="node-icon-box">
+        <div className={`map-node map-node--start ${isPickedUp || isDelivered ? 'map-node--active' : ''}`}>
+          <span className="map-node__icon">
             <MapPin size={14} />
-          </div>
-          <span className="node-label">Seller Store</span>
+          </span>
+          <span className="map-node__label">Seller</span>
         </div>
 
-        {/* Moving Delivery Vehicle Marker */}
-        <div
-          className="map-vehicle-marker"
-          style={{ left: `${Math.min(Math.max(progress, 15), 90)}%` }}
-        >
-          <div className="vehicle-badge">
+        <div className="map-vehicle" style={{ left: `${Math.min(Math.max(progress, 14), 86)}%` }} aria-hidden="true">
+          <span className="map-vehicle__badge">
             <Truck size={16} />
-          </div>
-          <div className="vehicle-pulse"></div>
+          </span>
         </div>
 
-        {/* Destination Pin */}
-        <div className={`map-pin-node node-end ${isDelivered ? 'active' : ''}`}>
-          <div className="node-icon-box">
+        <div className={`map-node map-node--end ${isDelivered ? 'map-node--active' : ''}`}>
+          <span className="map-node__icon">
             <CheckCircle2 size={14} />
-          </div>
-          <span className="node-label">Buyer Destination</span>
+          </span>
+          <span className="map-node__label">Buyer</span>
         </div>
       </div>
 
-      <div className="map-status-footer">
-        <div className="map-status-step">
-          <span className={`step-dot ${isPickedUp ? 'done' : 'pending'}`}></span>
-          <span>Seller Handover</span>
-        </div>
-        <div className="map-status-step">
-          <span className={`step-dot ${isPickedUp && !isDelivered ? 'done' : isDelivered ? 'done' : 'pending'}`}></span>
-          <span>In Transit Relay</span>
-        </div>
-        <div className="map-status-step">
-          <span className={`step-dot ${isDelivered ? 'done' : 'pending'}`}></span>
-          <span>Buyer QR Drop-off</span>
-        </div>
+      <div className="live-map__footer">
+        <span className="live-map__step">
+          <span className={`live-map__dot ${isPickedUp ? 'live-map__dot--done' : ''}`} /> Seller handover
+        </span>
+        <span className="live-map__step">
+          <span className={`live-map__dot ${isPickedUp && !isDelivered ? 'live-map__dot--done' : ''}`} /> In transit
+        </span>
+        <span className="live-map__step">
+          <span className={`live-map__dot ${isDelivered ? 'live-map__dot--done' : ''}`} /> Buyer drop-off
+        </span>
       </div>
     </div>
   );
