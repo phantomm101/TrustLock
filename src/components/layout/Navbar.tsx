@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useWeb3 } from '../../context/Web3Context';
 import { UserMenu } from './UserMenu';
@@ -10,6 +10,34 @@ export const Navbar: React.FC = () => {
   const { account, networkName, isSepolia, ensureSepolia, authStatus } = useWeb3();
   const { pathname, state } = useLocation();
   const navigate = useNavigate();
+
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const lastScrollY = useRef(0);
+  const ticking = useRef(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (!ticking.current) {
+        window.requestAnimationFrame(() => {
+          const y = window.scrollY;
+          // Show shadow once past the top
+          setScrolled(y > 10);
+          // Hide when scrolling down past the header height, show when scrolling up
+          if (y > lastScrollY.current && y > 80) {
+            setHidden(true);
+          } else {
+            setHidden(false);
+          }
+          lastScrollY.current = y;
+          ticking.current = false;
+        });
+        ticking.current = true;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Arrived from a marketing surface (the landing dropdown or product cards)?
   // The back link then returns to the homepage instead of the dashboard.
@@ -30,7 +58,8 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="navbar">
+    <div className="navbar-wrap">
+    <header className={`navbar${hidden ? ' navbar--hidden' : ''}${scrolled ? ' navbar--scrolled' : ''}`}>
       <div className="tl-container navbar__inner">
         {showBackLink ? (
           <Link
@@ -71,5 +100,6 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
     </header>
+    </div>
   );
 };

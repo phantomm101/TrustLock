@@ -147,7 +147,7 @@ export const DisputePage: React.FC = () => {
                     <span className="badge badge--success">No damage claim</span>
                   </div>
                   {agreement.pickupImageUrl ? (
-                    <img src={agreement.pickupImageUrl} alt="Pickup condition evidence" />
+                    <img src={agreement.pickupImageUrl} alt="Pickup condition evidence" loading="lazy" decoding="async" />
                   ) : (
                     <div className="evidence-box__empty">No pickup image uploaded</div>
                   )}
@@ -161,7 +161,7 @@ export const DisputePage: React.FC = () => {
                     <span className="badge badge--danger">Damage claim</span>
                   </div>
                   {agreement.returnImageUrl ? (
-                    <img src={agreement.returnImageUrl} alt="Return condition evidence" />
+                    <img src={agreement.returnImageUrl} alt="Return condition evidence" loading="lazy" decoding="async" />
                   ) : (
                     <div className="evidence-box__empty">No return image uploaded</div>
                   )}

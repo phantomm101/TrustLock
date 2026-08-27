@@ -75,7 +75,7 @@ export const LegitQRCode: React.FC<LegitQRCodeProps> = ({
       ctx.fill();
 
       // Header title
-      ctx.fillStyle = '#8ea6ff';
+      ctx.fillStyle = '#b08aff';
       ctx.font = 'bold 14px Sora, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('TRUSTLOCK VERIFIED QR PASS', canvas.width / 2, 28);

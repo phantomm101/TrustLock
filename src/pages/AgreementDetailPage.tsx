@@ -381,7 +381,7 @@ export const AgreementDetailPage: React.FC = () => {
                 <div className="photo-card">
                   <span className="photo-card__label">Pickup condition photo</span>
                   {agreement.pickupImageUrl || pickupPreview ? (
-                    <img src={agreement.pickupImageUrl || pickupPreview} alt="Pickup condition" />
+                    <img src={agreement.pickupImageUrl || pickupPreview} alt="Pickup condition" loading="lazy" decoding="async" />
                   ) : (
                     <label className="photo-card__empty" htmlFor="pickup-photo">
                       <Upload size={18} />
@@ -408,7 +408,7 @@ export const AgreementDetailPage: React.FC = () => {
                 <div className="photo-card">
                   <span className="photo-card__label">Return condition photo</span>
                   {agreement.returnImageUrl || returnPreview ? (
-                    <img src={agreement.returnImageUrl || returnPreview} alt="Return condition" />
+                    <img src={agreement.returnImageUrl || returnPreview} alt="Return condition" loading="lazy" decoding="async" />
                   ) : (
                     <label className="photo-card__empty" htmlFor="return-photo">
                       <Upload size={18} />
